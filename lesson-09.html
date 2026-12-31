@@ -60,6 +60,14 @@ button.l:hover{background:#1a2c42}
 .var span{display:block;font:700 23px/1.2 var(--mono);padding:7px 12px;color:#fff}
 .var small{display:block;font-size:14px;color:var(--muted);padding-bottom:4px}
 .var.new{border-color:var(--sun)}.var.new span{color:var(--sun)}
+.slots,.pairs{display:flex;padding:6px 8px;gap:4px;justify-content:center}.slots i{display:block;font:600 14px var(--mono);color:var(--muted)}.var .slots span,.var .pairs span{font-size:18px;padding:4px 9px;background:#0b1522;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
+.pairs{flex-direction:column}.pairs>div{display:flex;gap:4px;align-items:stretch}.pairs>div span:last-child{flex:1;text-align:left}.var .pairs .key{background:#26405c;color:var(--sun)}
+.paper{background:#f5f1e6;color:#1b1b1b;border-radius:4px;padding:8px 14px;box-shadow:0 2px 0 #0006}.paper b{color:#5b3a1c;font-size:15px}.paper pre{margin:2px 0 0;font:17px/1.4 var(--mono);white-space:pre-wrap}.paper.none{background:none;border:2px dashed #4a6886;color:var(--muted);box-shadow:none}
+.map{height:170px}.map rect{fill:#1b2e45;stroke:#4a6886;stroke-width:3}.map .on rect{fill:#5a3a10;stroke:var(--sun);stroke-width:5}.map path{stroke:#7d97b0;stroke-width:8;fill:none}.map text{fill:#fff;font:600 19px system-ui,"Segoe UI",sans-serif;text-anchor:middle}
+.gate text{fill:#fff;font:700 20px system-ui,"Segoe UI",sans-serif;text-anchor:middle}.scene .gate{height:200px}
+.stack>.tight>div>.out{max-height:7.6em}.maprow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px}.maprow .out{max-height:172px;font-size:16px}
+.swatch{height:130px;border-radius:12px;border:2px solid var(--line)}
+.bits{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.bits button{padding:8px 0;border:2px solid #4a6886;background:#0b1522}.bits i{display:block;font-style:normal;color:var(--muted);font-size:18px}.bits b{display:block;font:700 40px/1.2 var(--mono);color:#7d97b0}.bits .on{background:#f5b335;border-color:#f5b335}.bits .on i,.bits .on b{color:#1a1204}
 .stage{background:#0b1522;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:290px;display:flex;flex-direction:column;gap:14px;justify-content:center}
 .scene{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
 .scene svg{height:220px;flex:none}
@@ -111,7 +119,7 @@ body.teacher .tkey{display:block}
 .prompt.q1.met>.do{display:none}.prompt .opts{display:grid;grid-template-columns:1fr 1fr}
 .stack>.stack>div>.out{max-height:15.5em}.prompt .q{margin-bottom:5px}
 ol{margin:.3rem 0 .7rem}ol li{margin:.15rem 0}
-@media (max-height:850px),(max-width:1500px){html,body{font-size:17px}.say p{font-size:19px}.cap{font-size:18px}.code,.out{font-size:16px}.steps button{font-size:14px}.steps .n{width:22px;height:22px;margin-right:5px}.stage{min-height:220px;padding:12px}.scene svg{height:165px}.q{font-size:18px}.card{padding:9px 14px}h2{font-size:24px}.top h1{font-size:21px}.top{padding:5px 28px}.ex .code,.ex .out{font-size:15px}.code.tight{font-size:15px}main{padding-top:6px}.navbar{padding-top:6px;padding-bottom:6px}.steps{padding-top:6px}button{padding:.36rem .8rem}.stack>.stack>div>.out{max-height:7.6em}.var span{padding:3px 10px;font-size:19px}.vars{min-height:70px;gap:8px}.quiz{gap:9px}.opts{gap:5px}.slip{max-height:calc(100vh - 300px)}.field{margin-bottom:7px}.stack{gap:9px}.flow{max-height:calc(100vh - 190px)}}
+@media (max-height:850px),(max-width:1500px){html,body{font-size:17px}.say p{font-size:19px}.cap{font-size:18px}.code,.out{font-size:16px}.steps button{font-size:14px}.steps .n{width:22px;height:22px;margin-right:5px}.stage{min-height:220px;padding:12px}.scene svg{height:165px}.q{font-size:18px}.card{padding:9px 14px}h2{font-size:24px}.top h1{font-size:21px}.top{padding:5px 28px}.ex .code,.ex .out{font-size:15px}.code.tight{font-size:15px}main{padding-top:6px}.navbar{padding-top:6px;padding-bottom:6px}.steps{padding-top:6px}button{padding:.36rem .8rem}.stack>.stack>div>.out{max-height:7.6em}.var span{padding:3px 10px;font-size:19px}.vars{min-height:70px;gap:8px}.quiz{gap:9px}.opts{gap:5px}.slip{max-height:calc(100vh - 300px)}.map{height:115px}.stack>.tight>div>.out{max-height:4.8em}.maprow .out{max-height:117px;font-size:14px}.swatch{height:80px}.scene .gate{height:150px}.bits b{font-size:30px}.paper pre{font-size:15px}.var .slots span,.var .pairs span{font-size:15px}.field{margin-bottom:7px}.stack{gap:9px}.flow{max-height:calc(100vh - 190px)}}
 @media (max-width:950px){.two,.two.wide,.ex,.quiz{grid-template-columns:minmax(0,1fr)}.steps{flex-wrap:wrap}.steps button{flex:0 0 auto}main,.top,.steps,.navbar{padding-left:14px;padding-right:14px}.code{max-height:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -127,7 +135,7 @@ const $=s=>document.querySelector(s);
 function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v);}for(const k of kids.flat(9)){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)));}return e;}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 /* **bold** and `code` in lesson text */
-const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const md=s=>esc(s).replace(/`([^`]+)`/g,(_,c)=>`<code>${c.replace(/\*/g,'&#42;')}</code>`).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
 const P=s=>h('p',{html:md(s)});
 const KEY='cp12-lesson-'+L.n;
 const teacher=location.hash==='#teacher';
@@ -140,7 +148,7 @@ const save=()=>{S.at=Math.max(Date.now(),(S.at||0)+1);const t=JSON.stringify(S);
 const D=id=>S.d[id]||(S.d[id]={});
 
 /* ---------- code ---------- */
-const RX=/(#.*$)|("(?:[^"\\]|\\.)*")|\b(import|while|if|elif|else|def|return|and|or|not|True|False|None|break|in|for)\b|\b(\d+(?:\.\d+)?)\b|\b(print|input|int|len|str)\b(?=\()/g;
+const RX=/(#.*$)|("(?:[^"\\]|\\.)*")|\b(import|while|if|elif|else|def|return|and|or|not|True|False|None|break|in|for|with|as|del)\b|\b(\d+(?:\.\d+)?)\b|\b(print|input|int|len|str|open|round|ord|chr|list|range)\b(?=\()/g;
 function hl(line){let o='',i=0;line.replace(RX,(m,c,s,k,d,f,at)=>{o+=esc(line.slice(i,at))+`<span class="${c?'c':s?'s':k?'k':d?'d':'f'}">${esc(m)}</span>`;i=at+m.length;return m;});return (o+esc(line.slice(i)))||' ';}
 function codeEl(src,o={}){const e=h('div',{class:'code'+(src.split('\n').length>26?' tight':''),tabindex:0,role:'region','aria-label':'Program'});
   src.replace(/\n$/,'').split('\n').forEach((t,i)=>e.append(o.click?h('button',{class:'l','data-n':i+1,html:hl(t),onclick:()=>o.click(i+1)}):h('span',{class:'l','data-n':i+1,html:hl(t)})));return e;}
@@ -148,8 +156,15 @@ function mark(el,n){el.querySelectorAll('.on').forEach(x=>x.classList.remove('on
 /* output: typed answers are wrapped in \u0001..\u0002 and errors in \u0003..\u0004 */
 const outHtml=s=>esc(s).replace(/\u0001/g,'<span class="typed">').replace(/\u0003/g,'<span class="err">').replace(/[\u0002\u0004]/g,'</span>');
 const outEl=s=>h('div',{class:'out',html:outHtml(s)});
-const kind=v=>/^['"]/.test(v)?'text':/^(True|False)$/.test(v)?'true or false':v==='None'?'nothing':'number';
-function varsEl(vars,prev){return h('div',{class:'vars'},Object.entries(vars).map(([k,v])=>h('div',{class:'var'+(prev&&prev[k]!==v?' new':'')},h('b',{},k),h('span',{},v),h('small',{},kind(v)))));}
+const kind=v=>v.l?'list':v.d?'dictionary':/^['"]/.test(v)?'text':/^(True|False)$/.test(v)?'true or false':v==='None'?'nothing':'number';
+/* a list is a row of numbered slots, a dictionary is a two-column table */
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const boxEl=v=>v.l?h('div',{class:'slots'},v.l.length?v.l.map((x,i)=>h('div',{},h('i',{},i),h('span',{},x))):h('span',{},'empty')):v.d?h('div',{class:'pairs'},v.d.length?v.d.map(([a,b])=>h('div',{},h('span',{class:'key'},a),h('span',{},b))):h('span',{},'empty')):h('span',{},v);
+function varsEl(vars,prev){return h('div',{class:'vars'},Object.entries(vars).map(([k,v])=>h('div',{class:'var'+(prev&&!same(prev[k],v)?' new':'')},h('b',{},k),boxEl(v),h('small',{},kind(v)))));}
+const filesEl=f=>Object.keys(f).length?Object.entries(f).map(([n,t])=>h('div',{class:'paper'},h('b',{},n),h('pre',{},t||'(empty)'))):[h('div',{class:'paper none'},'No file yet')];
+/* the three rooms of lesson 12 */
+function mapEl(here){const r=(k,x,y)=>`<g class="${k===here?'on':''}"><rect x="${x}" y="${y}" width="130" height="62" rx="6"/><text x="${x+65}" y="${y+38}">${k}</text></g>`;
+  return h('div',{html:`<svg class="map" viewBox="0 0 330 190" role="img" aria-label="Map. The player is in the ${here}"><path d="M75 74V118M140 42H190"/>${r('hall',10,12)}${r('library',190,12)}${r('cell',10,118)}</svg>`}).firstChild;}
 function grab(name,text){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type:'text/plain'})),download:name});document.body.append(a);a.click();a.remove();}
 async function copy(text,btn){let ok=true;try{await navigator.clipboard.writeText(text);}catch(e){const t=h('textarea',{},text);document.body.append(t);t.select();ok=document.execCommand('copy');t.remove();}const old=btn.textContent;btn.textContent=ok?'Copied':'Select the text and press Ctrl+C';setTimeout(()=>btn.textContent=old,1600);}
 const fileBtns=f=>h('div',{class:'acts'},h('button',{class:'go',onclick:()=>grab(f.name,f.code)},'Download '+f.name));
@@ -163,9 +178,17 @@ function door(st){const open=st==='open',al=st==='alarm';
 const SHAPES=(()=>{const w=x=>`<svg viewBox="0 0 420 200" role="img"><g fill="#1b2e45" stroke="#f5b335" stroke-width="4">${x}</svg>`,t=(x,y,s)=>`<text x="${x}" y="${y}" fill="#fff" stroke="none" text-anchor="middle" font-size="22" font-family="system-ui,Segoe UI,sans-serif">${s}</text>`;
   return{round:w(`<rect x="90" y="60" width="240" height="80" rx="40"/></g>${t(210,108,'Start')}`),box:w(`<rect x="90" y="60" width="240" height="80" rx="6"/></g>${t(210,108,'You get the key')}`),
   dia:w(`<path d="M50 100L210 25L370 100L210 175Z"/></g>${t(210,108,'Have the key?')}`),arrow:w(`<path d="M60 100H340"/><path d="M330 82L364 100L330 118Z" fill="#f5b335"/></g>${t(200,82,'yes')}`)};})();
+function gateSvg(name,a,b,out){const w=v=>v?'#f5b335':'#5d7690',lamp=(x,y,v,t)=>`<circle cx="${x}" cy="${y}" r="21" fill="${v?'#f5b335':'#16263a'}" stroke="${w(v)}" stroke-width="3"/><text x="${x}" y="${y+6}" fill="${v?'#1a1204':'#fff'}">${v?1:0}</text>`;
+  const body={AND:'M150 40H200A60 60 0 0 1 200 160H150Z',OR:'M140 40Q220 40 268 100Q220 160 140 160Q172 100 140 40Z',NOT:'M150 45L246 100L150 155Z'}[name];
+  return `<svg class="gate" viewBox="0 0 400 200" role="img" aria-label="${name} gate. ${b==null?`Input ${+a}`:`Inputs ${+a} and ${+b}`}. Output ${+out}"><g fill="none" stroke-width="5">${b==null?`<path stroke="${w(a)}" d="M56 100H150"/>`:`<path stroke="${w(a)}" d="M56 68H155"/><path stroke="${w(b)}" d="M56 132H155"/>`}<path stroke="${w(out)}" d="M256 100H340"/></g><path d="${body}" fill="#26405c" stroke="#a9bccf" stroke-width="3"/>${name==='NOT'?'<circle cx="256" cy="100" r="10" fill="#0b1522" stroke="#a9bccf" stroke-width="3"/>':''}<text x="${name==='NOT'?180:196}" y="107">${name}</text>${b==null?lamp(35,100,a):lamp(35,68,a)+lamp(35,132,b)}${lamp(362,100,out)}</svg>`;}
 function visual(v){return h('div',{class:'stage'},
   v.code&&codeEl(v.code),
   (v.door||v.vars)&&h('div',{class:'scene'},v.door&&door(v.door),v.vars&&varsEl(v.vars,v.prev||{})),
+  v.map&&h('div',{class:'scene'},mapEl(v.map)),
+  v.gate&&h('div',{class:'scene',html:gateSvg(...v.gate)}),
+  v.swatch&&h('div',{class:'swatch',style:'background:'+v.swatch},),
+  v.files&&h('div',{},h('p',{class:'lab'},'Saved on the computer'),filesEl(v.files)),
+  v.note&&h('div',{class:'paper'},h('b',{},v.note[0]),h('pre',{},v.note[1])),
   v.shape&&h('div',{class:'scene',html:SHAPES[v.shape]}),
   v.mach&&h('div',{class:'mach'},h('span',{class:'in'},v.mach[0]),h('i',{},'→'),h('span',{class:'mid'},v.mach[1]),h('i',{},'→'),h('span',{class:'rt'},v.mach[2])),
   v.out!=null&&h('div',{},h('p',{class:'lab'},'On the screen'),outEl(v.out)));}
@@ -187,7 +210,7 @@ poke(s,id,ch){const d=D(id);d.seen=d.seen||[];const box=h('div'),cap=h('div',{cl
     if(c){box.replaceChildren(visual(c));cap.innerHTML=md(c.cap);}else{box.replaceChildren(visual(s.first||{}));cap.innerHTML=md(s.ask);}}
   show();return{el:h('div',{class:'two'},h('div',{class:'stack say'},h('div',{},s.say.map(P)),s.trap&&h('div',{class:'trap'},P(s.trap))),h('div',{class:'stack'},h('div',{class:'chips'},bs),box,cap)),
   need:()=>d.seen.length<s.chips.length?`Try ${s.chips.length===2?'both':'all '+s.chips.length} buttons`:''};},
-examples(s){return{el:h('div',{},s.lead&&P(s.lead),h('div',{class:'ex'},s.items.map(x=>h('div',{class:'card'},h('h3',{},x.title),codeEl(x.code),x.out!=null&&h('div',{},h('p',{class:'lab'},'On the screen'),outEl(x.out)),P(x.because))))),need:()=>''};},
+examples(s){return{el:h('div',{},s.lead&&P(s.lead),h('div',{class:'ex'},s.items.map(x=>h('div',{class:'card'},h('h3',{},x.title),x.text?h('div',{class:'paper'},h('pre',{},x.text)):codeEl(x.code),x.out!=null&&h('div',{},h('p',{class:'lab'},'On the screen'),outEl(x.out)),x.files&&h('div',{},h('p',{class:'lab'},'Saved on the computer'),filesEl(x.files)),P(x.because))))),need:()=>''};},
 /* write predictions, run in Thonny, then check */
 predict(s,id,ch){const d=D(id);d.t=d.t||[];d.r=d.r||[];d.f=d.f||[];const list=h('div');
   function show(){list.replaceChildren(...s.qs.map((q,i)=>h('div',{class:'field'},h('label',{for:id+i,html:md(`${i+1}. ${q.q}`)}),
@@ -217,8 +240,11 @@ trace(s,id,ch){const d=D(id);d.run=d.run||0;d.i=d.i||0;d.end=d.end||[];const cod
   function show(){const r=s.runs[d.run],st=r.steps[d.i],pv=r.steps[d.i-1];const last=d.i===r.steps.length-1;if(last&&!d.end.includes(d.run))d.end.push(d.run);
     chips.forEach((b,i)=>{b.setAttribute('aria-pressed',i===d.run);b.className=d.end.includes(i)?'seen':'';});
     mark(code,st.n);back.disabled=d.i===0;next.disabled=last;
-    side.replaceChildren(h('div',{},h('p',{class:'lab'},'What the computer remembers'+(st.fn?`, inside ${st.fn}`:'')),varsEl(st.v,pv&&pv.fn===st.fn?pv.v:st.v)),
-      h('div',{},h('p',{class:'lab'},'On the screen'),outEl(st.o)),h('p',{class:'note',style:'margin:0'},last?(r.err?'The program stopped with an error.':'The program has finished.'):st.r?`${st.fn} sends back ${st.r}.`:'The highlighted line runs next.'));
+    if(s.map||st.f)side.className='stack tight';const vals=Object.fromEntries(Object.entries(st.v).filter(([k])=>k!==s.map));/* s.map names the dictionary the map stands for */
+    side.replaceChildren(...[h('div',{},h('p',{class:'lab'},'What the computer remembers'+(st.fn?`, inside ${st.fn}`:'')),varsEl(vals,pv&&pv.fn===st.fn?pv.v:st.v)),
+      s.map&&h('div',{},h('p',{class:'lab'},'The map stored in ',h('code',{},s.map)),mapEl(st.v.here?JSON.parse(st.v.here):'')),st.f&&h('div',{},h('p',{class:'lab'},'Saved on the computer'),filesEl(st.f)),
+      h('div',{},h('p',{class:'lab'},'On the screen'),outEl(st.o)),h('p',{class:'note',style:'margin:0'},last?(r.err?'The program stopped with an error.':'The program has finished.'):st.r?`${st.fn} sends back ${st.r}.`:'The highlighted line runs next.')].filter(Boolean));
+    if(s.map){const[,m,o]=side.children,row=h('div',{class:'maprow'});m.before(row);row.append(m,o);}/* map and screen side by side */
     const oe=side.querySelector('.out');oe.scrollTop=1e6;
     let open=true;pr.forEach(x=>{const met=d.end.includes(x.p.run),ok=D(id+'.'+x.i).ok;x.el.hidden=!open;x.el.className='prompt q1'+(met?' met':'');x.q.hidden=!met;if(!ok)open=false;});}
   ps.append(...pr.map(x=>x.el));show();
@@ -233,8 +259,21 @@ lines(s,id,ch){const d=D(id);d.got=d.got||0;const say=h('div',{class:'stack'});l
 /* things to do at the desk or in Thonny */
 tasks(s,id,ch){const d=D(id);d.c=d.c||[];d.t=d.t||[];
   return{el:h('div',{class:'two'},h('div',{class:'card'},s.lead&&P(s.lead),s.tasks.map((t,i)=>h('div',{class:'task'},h('input',{type:'checkbox',id:id+'c'+i,checked:!!d.c[i],onchange(e){d.c[i]=e.target.checked;ch();}}),h('div',{},h('label',{for:id+'c'+i,html:md(t.t)}),t.hint&&h('details',{},h('summary',{},'Hint'),P(t.hint)),t.key&&h('div',{class:'tkey',html:md(t.key)}))))),
-    h('div',{class:'stack'},s.file&&fileBtns(s.file),(s.notes||[]).map(P),(s.fields||[]).map((f,i)=>h('div',{class:'field'},h('label',{for:id+'t'+i,html:md(f)}),h('textarea',{id:id+'t'+i,rows:2,oninput(e){d.t[i]=e.target.value;ch();}},d.t[i]||''))),s.trap&&h('div',{class:'trap'},P(s.trap)))),
+    h('div',{class:'stack'},s.file&&fileBtns(s.file),(s.notes||[]).map(P),(s.fields||[]).map((f,i)=>h('div',{class:'field'},h('label',{for:id+'t'+i,html:md(f)}),h('textarea',{id:id+'t'+i,rows:2,oninput(e){d.t[i]=e.target.value;ch();}},d.t[i]||''))),s.makes&&h('div',{class:'acts'},h('button',{class:'go',onclick:()=>grab(s.makes.name,s.makes.heads.map((x,i)=>`${x}\r\n${'-'.repeat(x.length)}\r\n${d.t[i]||''}\r\n`).join('\r\n'))},'Download '+s.makes.name)),s.trap&&h('div',{class:'trap'},P(s.trap)))),
   need:()=>s.tasks.some((t,i)=>!t.opt&&!d.c[i])?'Tick each job when it is done':(s.fields||[]).some((f,i)=>!(d.t[i]||'').trim())?'Fill in each box':''};},
+/* eight switches, each worth twice the one to its right */
+bits(s,id,ch){const d=D(id);d.on=d.on||Array(s.width).fill(0);d.got=d.got||0;const val=i=>2**(s.width-1-i),sum=()=>d.on.reduce((t,b,i)=>t+b*val(i),0),box=h('div',{class:'stack'}),side=h('div',{class:'stack'});
+  function show(){const parts=d.on.map((b,i)=>b?val(i):0).filter(Boolean);
+    box.replaceChildren(h('div',{class:'bits'},d.on.map((b,i)=>h('button',{class:b?'on':'','aria-pressed':!!b,'aria-label':`Switch worth ${val(i)}`,onclick(){d.on[i]=b?0:1;while(d.got<s.goals.length&&s.goals[d.got].n===sum())d.got++;show();ch();box.querySelectorAll('button')[i].focus();}},h('i',{},val(i)),h('b',{},b)))),
+      h('div',{class:'card cap'},h('div',{},parts.length?parts.join(' + ')+' = ':'All off = ',h('b',{},sum())),h('div',{},'Binary: ',h('code',{},d.on.join('')))));
+    side.replaceChildren(...s.goals.slice(0,d.got+1).map((g,i)=>h('div',{class:'prompt'+(i<d.got?' met':'')},h('p',{class:'do',html:md(g.do)}),i<d.got&&h('div',{class:'fb good',html:md(g.why)}))),h('div',{class:'tkey'},s.goals.map(g=>P(`${g.do} ${g.n.toString(2).padStart(s.width,'0')}`))));}
+  show();return{el:h('div',{class:'two'},h('div',{class:'stack say'},h('div',{},s.say.map(P)),s.trap&&h('div',{class:'trap'},P(s.trap)),box),side),need:()=>d.got<s.goals.length?'Flip the switches to reach each number':''};},
+/* red, green and blue, one byte each */
+mix(s,id,ch){const d=D(id);d.c=d.c||[0,0,0];d.got=d.got||0;const hx=n=>n.toString(16).toUpperCase().padStart(2,'0'),code=()=>'#'+d.c.map(hx).join(''),box=h('div',{class:'stack'}),side=h('div',{class:'stack'});
+  function show(){box.replaceChildren(h('div',{class:'swatch',style:'background:'+code()}),h('table',{},h('tbody',{},['Red','Green','Blue'].map((t,i)=>h('tr',{},h('th',{},t),h('td',{},h('div',{class:'chips'},[0,51,102,153,204,255].map(n=>h('button',{'aria-pressed':d.c[i]===n,'aria-label':`${t} ${hx(n)}`,onclick(){d.c[i]=n;while(d.got<s.goals.length&&s.goals[d.got].c===code())d.got++;show();ch();}},hx(n))))),h('td',{},h('code',{},d.c[i].toString(2).padStart(8,'0'))),h('td',{},d.c[i]))))),h('div',{class:'card cap'},'Colour code: ',h('code',{},code())));
+    side.replaceChildren(...s.goals.slice(0,d.got+1).map((g,i)=>h('div',{class:'prompt'+(i<d.got?' met':'')},h('p',{class:'do',html:md(g.do)}),i<d.got&&h('div',{class:'fb good',html:md(g.why)}))),h('div',{class:'tkey'},s.goals.map(g=>P(`${g.do} ${g.c}`))));}
+  show();return{el:h('div',{class:'two wide'},h('div',{class:'stack'},s.say.map(P),box),side),need:()=>d.got<s.goals.length?'Mix each colour':''};},
+circuit(s,id,ch){return circuitStep(s,id,ch,D(id));},
 flow(s,id,ch){const d=D(id);d.got=d.got||[];return flowStep(s,id,ch,d);},
 show(s,id,ch){const d=D(id);d.t=d.t||[];const slip=h('div',{class:'card slip'});
   const upd=()=>slip.textContent=makeSlip();
@@ -281,6 +320,19 @@ function flowStep(s,id,ch,d){
   function prompts(){let open=true;ps.replaceChildren(...s.prompts.map((p,i)=>{const met=d.got.includes(p.ev),o=open;if(!D(id+'.'+i).ok)open=false;return o&&h('div',{class:'prompt q1'+(met?' met':'')},h('p',{class:'do',html:md(p.do)}),met&&question(id+'.'+i,p,()=>{prompts();ch();},true));}).filter(Boolean));}
   reset();window.__flow={play,reset,get g(){return g;}};
   return{el:h('div',{class:'two wide'},svg,h('div',{class:'stack'},P(s.lead),h('div',{class:'acts'},acts,re),log,ps)),need:()=>s.prompts.every((p,i)=>D(id+'.'+i).ok)?'':'Play it through and answer the questions'};}
+
+/* ---------- lesson 19 circuit: same rule as 19_gates.py ---------- */
+function circuitStep(s,id,ch,d){d.s=d.s||[0,0,0];d.got=d.got||[];const box=h('div'),ps=h('div',{class:'stack'}),names=['Key','Pass','Alarm'];
+  const w=v=>v?'#f5b335':'#5d7690',line=(p,v)=>`<path d="${p}" fill="none" stroke="${w(v)}" stroke-width="6"/>`,g=(p,x,y,t)=>`<path d="${p}" fill="#26405c" stroke="#a9bccf" stroke-width="3"/><text x="${x}" y="${y}">${t}</text>`;
+  const btns=h('div',{class:'chips'},names.map((t,i)=>h('button',{onclick(){d.s[i]=d.s[i]?0:1;show();ch();}},t)));
+  function show(){const[k,p,a]=d.s,or=k||p,na=a?0:1,out=or&&na;const now=d.s.join('');if(!d.got.includes(now))d.got.push(now);
+    btns.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',!!d.s[i]);b.textContent=`${names[i]}: ${d.s[i]?'on':'off'}`;});
+    box.innerHTML=`<svg class="flow gate" viewBox="0 0 860 400" role="img" aria-label="Circuit. The door is ${out?'open':'shut'}">${line('M110 80H250',k)}${line('M110 180H250',p)}${line('M110 320H250',a)}${line('M350 130H430V165H520',or)}${line('M362 320H430V235H520',na)}${line('M640 200H720',out)}
+      ${g('M232 60Q310 60 356 130Q310 200 232 200Q264 130 232 60Z',290,137,'OR')}${g('M250 268L344 320L250 372Z',278,327,'NOT')}<circle cx="354" cy="320" r="10" fill="#0b1522" stroke="#a9bccf" stroke-width="3"/>${g('M510 130H575A70 70 0 0 1 575 270H510Z',566,207,'AND')}
+      ${[[80,k,'Key'],[180,p,'Pass'],[320,a,'Alarm']].map(([y,v,t])=>`<circle cx="86" cy="${y}" r="24" fill="${v?'#f5b335':'#16263a'}" stroke="${w(v)}" stroke-width="3"/><text x="86" y="${y+6}" style="fill:${v?'#1a1204':'#fff'}">${v}</text><text x="86" y="${y-32}">${t}</text>`).join('')}
+      <rect x="720" y="110" width="110" height="180" rx="4" style="fill:${out?'#f7dc9a':'#8a5b3a'};stroke:#a9bccf;stroke-width:4"/><text x="775" y="326">${out?'Open':'Shut'}</text></svg>`;prompts();}
+  function prompts(){let open=true;ps.replaceChildren(...s.prompts.map((p,i)=>{const met=p.ev.every(e=>d.got.includes(e)),o=open;if(!D(id+'.'+i).ok)open=false;return o&&h('div',{class:'prompt q1'+(met?' met':'')},h('p',{class:'do',html:md(p.do)}),met&&question(id+'.'+i,p,()=>{prompts();ch();},true));}).filter(Boolean));}
+  show();return{el:h('div',{class:'two wide'},h('div',{class:'stack'},P(s.lead),btns,box),ps),need:()=>s.prompts.every((p,i)=>D(id+'.'+i).ok)?'':'Try the switches and answer the questions'};}
 
 /* ---------- shell ---------- */
 let step;
