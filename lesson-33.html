@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 33: Build day</title><style>:root{--bg:#0f1b2b;--bg2:#0b1522;--panel:#16263a;--line:#2c4764;--ink:#e8eef5;--muted:#a9bccf;--accent:#e8643c;--btn:#c04a24;--sun:#f5b335;--good:#49c18a;--bad:#ff7a66;--blue:#5ab8ff;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:.5rem .95rem;font-weight:650;background:#22364d;color:#fff}
+button.go{background:var(--btn);border-color:var(--btn)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+b,strong{color:#fff}
+h2{margin:0 0 .35rem;font-size:28px;line-height:1.15}
+h3{margin:0 0 .35rem;font-size:20px}
+p{margin:.4rem 0}
+code{font-family:var(--mono);font-size:.92em;background:#0b1522;border:1px solid var(--line);border-radius:5px;padding:0 .3em;white-space:pre}
+.top{display:flex;align-items:center;gap:18px;padding:8px 28px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.kicker{font-size:14px;color:var(--sun);font-weight:700}
+.top h1{margin:0;font-size:24px;line-height:1.2}
+.grow{flex:1;min-width:0}
+.steps{display:flex;gap:8px;padding:10px 28px 4px}
+.steps button{flex:1;background:var(--panel);color:var(--muted);font-size:16px;padding:.4rem .5rem;text-align:left}
+.steps .n{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#22364d;margin-right:7px;font-size:14px;color:#fff}
+.steps button[aria-current=step]{border-color:var(--accent);color:#fff;background:#24344a}
+.steps button[aria-current=step] .n{background:var(--btn)}
+.steps button.done:not([aria-current=step]) .n{background:#1f7a52}
+main{flex:1;padding:12px 28px 16px;width:100%;max-width:1860px;margin:0 auto}
+main:focus{outline:none}
+.navbar{position:sticky;bottom:0;display:flex;align-items:center;gap:16px;padding:10px 28px;background:var(--bg2);border-top:1px solid var(--line);z-index:5}
+#need{color:var(--sun);flex:1;text-align:center;font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.two.wide{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+.say p{font-size:22px;max-width:46em}
+.trap{background:#2b2412;border:1px solid var(--sun);border-radius:12px;padding:8px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-size:18px}
+.chips button[aria-pressed=true]{background:var(--btn);border-color:var(--btn)}
+.chips button.seen:not([aria-pressed=true]){border-color:var(--good)}
+.chips code{background:none;border:0;padding:0}
+.cap{font-size:21px;min-height:3em}
+/* code */
+.code{background:#0a121d;border:1px solid var(--line);border-radius:12px;padding:10px 0;font:18px/1.5 var(--mono);overflow:auto;max-height:calc(100vh - 250px);counter-reset:l;tab-size:4}
+.code.tight{font-size:16px;line-height:1.33}
+.code .l{display:block;white-space:pre;padding:0 16px 0 0;border-left:5px solid transparent;width:max-content;min-width:100%}
+.code .l::before{counter-increment:l;content:counter(l);display:inline-block;width:2.4em;margin-right:1em;text-align:right;color:#6f869d}
+.code .l.on{background:#3a2f12;border-left-color:var(--sun)}
+.code .l.hit{background:#173f2f;border-left-color:var(--good)}
+button.l{font:inherit;border-radius:0;border:0;background:none;text-align:left;color:inherit;font-weight:400}
+button.l:hover{background:#1a2c42}
+.k{color:#ff9d7a}.s{color:#9be3a8}.c{color:#93a7bb;font-style:italic}.d{color:#8ecbff}.f{color:#ffd67d}
+.out{background:#05080c;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font:18px/1.45 var(--mono);white-space:pre-wrap;color:#d9f7dc;min-height:3em;overflow:auto}
+.out .typed{color:var(--sun);font-weight:700}.out .err{color:#ffb3a8}
+.lab{font-size:16px;color:var(--muted);font-weight:650;margin:0 0 4px}
+/* variable boxes */
+.vars{display:flex;flex-wrap:wrap;gap:12px;min-height:84px}
+.var{background:#1b2e45;border:2px solid var(--line);border-radius:10px;min-width:96px;text-align:center;overflow:hidden}
+.var b{display:block;font:650 16px var(--mono);background:#26405c;padding:3px 12px}
+.var span{display:block;font:700 23px/1.2 var(--mono);padding:7px 12px;color:#fff}
+.var small{display:block;font-size:14px;color:var(--muted);padding-bottom:4px}
+.var.new{border-color:var(--sun)}.var.new span{color:var(--sun)}
+.slots,.pairs{display:flex;padding:6px 8px;gap:4px;justify-content:center}.slots i{display:block;font:600 14px var(--mono);color:var(--muted)}.var .slots span,.var .pairs span{font-size:18px;padding:4px 9px;background:#0b1522;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
+.pairs{flex-direction:column}.pairs>div{display:flex;gap:4px;align-items:stretch}.pairs>div span:last-child{flex:1;text-align:left}.var .pairs .key{background:#26405c;color:var(--sun)}
+.paper{background:#f5f1e6;color:#1b1b1b;border-radius:4px;padding:8px 14px;box-shadow:0 2px 0 #0006}.paper b{color:#5b3a1c;font-size:15px}.paper pre{margin:2px 0 0;font:17px/1.4 var(--mono);white-space:pre-wrap}.paper.none{background:none;border:2px dashed #4a6886;color:var(--muted);box-shadow:none}
+.map{height:170px}.map rect{fill:#1b2e45;stroke:#4a6886;stroke-width:3}.map .on rect{fill:#5a3a10;stroke:var(--sun);stroke-width:5}.map path{stroke:#7d97b0;stroke-width:8;fill:none}.map text{fill:#fff;font:600 19px system-ui,"Segoe UI",sans-serif;text-anchor:middle}
+.gate text{fill:#fff;font:700 20px system-ui,"Segoe UI",sans-serif;text-anchor:middle}.scene .gate{height:200px}
+.stack>.tight>div>.out{max-height:7.6em}.maprow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px}.maprow .out{max-height:172px;font-size:16px}
+.swatch{height:130px;border-radius:12px;border:2px solid var(--line)}
+.bits{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.bits button{padding:8px 0;border:2px solid #4a6886;background:#0b1522}.bits i{display:block;font-style:normal;color:var(--muted);font-size:18px}.bits b{display:block;font:700 40px/1.2 var(--mono);color:#7d97b0}.bits .on{background:#f5b335;border-color:#f5b335}.bits .on i,.bits .on b{color:#1a1204}
+.stage{background:#0b1522;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:290px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.scene{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.scene svg{height:220px;flex:none}
+.mach{display:flex;align-items:center;gap:12px;font:700 21px var(--mono);flex-wrap:wrap}
+.mach .in,.mach .rt{border:2px dashed var(--blue);border-radius:10px;padding:10px 14px;color:#fff}
+.mach .rt{border-color:var(--good)}
+.mach .mid{background:#26405c;border-radius:12px;padding:22px 20px;color:var(--sun)}
+.mach i{font-style:normal;color:var(--muted)}
+/* examples */
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ex .card{display:flex;flex-direction:column;gap:9px}
+.ex .code{max-height:none;font-size:17px}.ex .out{font-size:17px}
+.ex .code .l::before{width:1.5em;margin-right:.7em}
+/* quiz */
+.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q{font-weight:700;margin:0 0 8px;color:#fff;font-size:20px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opts button{text-align:left;font-weight:500}
+.opts button.right{background:#1d4d38;border-color:var(--good);opacity:1}
+.opts button.wrong{background:#4a2420;border-color:var(--bad);opacity:1}
+.fb{min-height:1.4em}.fb.good{color:#8ff0c2}.fb.bad{color:#ffb3a8}
+.prompt{border:1px solid var(--line);border-radius:12px;padding:9px 16px;background:#132236}
+.prompt .do{color:var(--sun);font-weight:700;margin:0}.prompt.met .do{color:var(--good)}
+/* fields and tasks */
+label.f{display:block;color:var(--ink)}
+.field{margin-bottom:12px}
+.field>label{display:block;font-weight:650;color:#fff;margin-bottom:4px}
+textarea,select{width:100%;background:#0f2134;border:1px solid #4a6886;border-radius:8px;padding:8px 11px;color:var(--ink)}
+textarea{resize:vertical;min-height:46px}
+.task{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task input{width:26px;height:26px;margin:3px 0 0;accent-color:var(--good)}
+.task label{cursor:pointer}
+details{margin-top:4px}summary{cursor:pointer;color:var(--blue)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+th{background:#1b2e45;color:#fff}
+.slip{white-space:pre-wrap;font:16px/1.45 var(--mono);max-height:calc(100vh - 370px);overflow:auto}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{color:var(--muted);font-size:17px}
+.tkey{display:none;background:#2b2412;border:1px dashed var(--sun);border-radius:10px;padding:8px 14px;margin-top:12px}
+body.teacher .tkey{display:block}
+.flow{width:100%;max-height:calc(100vh - 230px)}
+.flow rect,.flow path.dia{fill:#1b2e45;stroke:#4a6886;stroke-width:2}
+.flow .on rect,.flow .on path.dia{fill:#5a3a10;stroke:var(--sun);stroke-width:4}
+.flow text{fill:#fff;font:600 17px system-ui,"Segoe UI",sans-serif;text-anchor:middle}
+.flow .edge{fill:none;stroke:#7d97b0;stroke-width:2.5}
+.flow text.e{fill:var(--sun);font-size:16px}
+.prompt.q1.met>.do{display:none}.prompt .opts{display:grid;grid-template-columns:1fr 1fr}
+.stack>.stack>div>.out{max-height:15.5em}.prompt .q{margin-bottom:5px}
+ol{margin:.3rem 0 .7rem}ol li{margin:.15rem 0}
+@media (max-height:850px),(max-width:1500px){html,body{font-size:17px}.say p{font-size:19px}.cap{font-size:18px}.code,.out{font-size:16px}.steps button{font-size:14px}.steps .n{width:22px;height:22px;margin-right:5px}.stage{min-height:220px;padding:12px}.scene svg{height:165px}.q{font-size:18px}.card{padding:9px 14px}h2{font-size:24px}.top h1{font-size:21px}.top{padding:5px 28px}.ex .code,.ex .out{font-size:15px}.code.tight{font-size:15px}main{padding-top:6px}.navbar{padding-top:6px;padding-bottom:6px}.steps{padding-top:6px}button{padding:.36rem .8rem}.stack>.stack>div>.out{max-height:7.6em}.var span{padding:3px 10px;font-size:19px}.vars{min-height:70px;gap:8px}.quiz{gap:9px}.opts{gap:5px}.slip{max-height:calc(100vh - 300px)}.map{height:115px}.stack>.tight>div>.out{max-height:4.8em}.maprow .out{max-height:117px;font-size:14px}.swatch{height:80px}.scene .gate{height:150px}.bits b{font-size:30px}.paper pre{font-size:15px}.var .slots span,.var .pairs span{font-size:15px}.field{margin-bottom:7px}.stack{gap:9px}.flow{max-height:calc(100vh - 190px)}}
+@media (max-width:950px){.two,.two.wide,.ex,.quiz{grid-template-columns:minmax(0,1fr)}.steps{flex-wrap:wrap}.steps button{flex:0 0 auto}main,.top,.steps,.navbar{padding-left:14px;padding-right:14px}.code{max-height:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair .code{max-height:none;font-size:17px}.pair .code .l::before{width:1.2em;margin-right:.6em}.ex .pair{grid-template-columns:1fr}
+.tree{background:#22262c;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:19px;line-height:1.55}.tree div{display:flex;gap:9px;align-items:center;white-space:nowrap}.tree i{width:16px;height:16px;border-radius:4px;flex:none;border:3px solid #8da5f3}.tree .Control i{border-color:#8eef97}.tree .Node i{border-color:#e0e0e0;border-radius:50%}.tree .Node2D i{border-radius:50%}.tree .Sprite2D i{background:#8da5f3}.tree small{color:var(--muted);font-size:16px}.tree .new{background:#3a2f12;border-radius:6px;box-shadow:0 0 0 3px #3a2f12}.tree .new b{color:var(--sun)}
+.stage.pic{padding:8px}.shot{display:block;max-width:100%;max-height:calc(100vh - 330px);margin:0 auto;border-radius:6px}
+.room{display:block;width:100%;max-height:calc(100vh - 330px);background:#0b1522;border-radius:10px;border:1px solid var(--line)}.room .mv{transition:transform .35s linear}.room text{font:26px system-ui,"Segoe UI",sans-serif;fill:#fff}.room .shape{fill:#5ab8ff55;stroke:#5ab8ff;stroke-width:3}
+.stage .room{max-height:46vh}
+.spots{position:relative;width:fit-content;margin:0 auto}.spots img{display:block;max-width:100%;max-height:calc(100vh - 230px);border-radius:8px}.spots button{position:absolute;padding:0;background:none;border:2px solid transparent;border-radius:6px}.spots button:hover{border-color:var(--sun);background:#f5b33522}.spots button.hit{border:3px solid var(--good);background:#49c18a22}
+.two.pics{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 17px var(--mono)}.chain span{border:2px solid var(--line);border-radius:9px;padding:6px 10px;color:var(--muted)}.chain span.on{border-color:var(--sun);background:#5a3a10;color:#fff}.chain i{font-style:normal;color:var(--muted)}.chain i.cut{color:var(--bad);font-weight:800}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}.keys .card svg{height:120px;transition:none}.keys b{display:block;font-size:26px}
+.simside .code{max-height:none}.sel .vars{min-height:0}
+@media (max-height:850px),(max-width:1500px){.tree{font-size:16px}.pair .code{font-size:15px}.shot{max-height:calc(100vh - 290px)}.room{max-height:calc(100vh - 290px)}.keys .card svg{height:84px}.chain{font-size:14px}.spots img{max-height:calc(100vh - 190px)}.simside .code{font-size:14px;line-height:1.35;padding:5px 0}.simside .vars{min-height:0}}
+@media (max-width:950px){.two.pics,.pair,.keys{grid-template-columns:minmax(0,1fr)}}
+.code .l::before{width:5ch;margin-right:3ch}.ex .code .l::before,.pair .code .l::before,.ex .pair .code .l::before{width:2ch;margin-right:2ch}
+.ex .stage{min-height:0;background:none;border:0;padding:0}code.blk{display:block;width:fit-content;padding:5px 12px;margin:5px 0;tab-size:4}
+.spots img{width:auto;height:auto;max-height:calc(100vh - 270px)}
+</style></head><body>
+<header class="top"><div class="grow"><div class="kicker">Computer Programming 12, lesson 33</div><h1>Build day</h1></div>
+<a href="index.html" style="color:#a9bccf">All lessons</a><button id="reset">Start over</button></header>
+<nav class="steps" id="steps" aria-label="Lesson steps"></nav>
+<main id="main" tabindex="-1"></main>
+<footer class="navbar"><button id="back">Back</button><span id="need" aria-live="polite"></span><button id="next" class="go">Next</button></footer>
+<script>const L={"n": 33, "title": "Build day", "can": "I can build my part of a game, join it with my partner's, and test as I go.", "steps": [{"type": "quiz", "tab": "Recall", "title": "What do you remember?", "qs": [{"q": "Who may change a file?", "o": ["Its owner", "Whoever gets there first", "Both of you at once"], "a": 0, "why": "One file, one owner.", "hint": "What did you write on your plan?"}, {"q": "Where do ideas go that you're not building?", "o": ["In the bin", "On the \"later\" list", "Into the game anyway"], "a": 1, "why": "They're safe there.", "hint": "Think about scope."}], "lead": "Two quick ones, then you build."}, {"type": "tasks", "tab": "Start", "title": "Two minutes: where are we?", "lead": "Stand up with your partner and answer these out loud. Teams that make games do this every day.", "tasks": [{"t": "What works already?"}, {"t": "What will each of us finish **today**?"}, {"t": "Is anything in the way?"}], "fields": ["Today I will finish ..."]}, {"type": "poke", "tab": "Recipes", "title": "Pieces you can use", "say": ["Each of these is a small piece that works in the Locked Room project. Use one if it fits your plan. Don't add one just because it's here.", "Read it first. You have to be able to explain every line you use.", "For a new object: **duplicate** a scene that's nearly right, give it its own copy of the script, then change it."], "trap": "**Watch out:** a new object's signals start with no connections in the room. Connect them after you place it.", "ask": "Press a button to see each one.", "first": {"note": ["Which one do we need?", "Things to collect\nA guard that goes up and down\nA countdown\nA floor that slows you down"]}, "chips": [{"label": "Things to collect, 1", "cap": "`coin.gd`. The same as the key, without the turning.", "code": "extends Area2D\n\nsignal picked_up\n\n\nfunc _on_body_entered(body):\n\tif body.name == \"Player\":\n\t\tpicked_up.emit()\n\t\tqueue_free()\n"}, {"label": "Things to collect, 2", "cap": "In `room.gd`. Connect **every** coin's `picked_up` to this one function.", "code": "var coins = 0\n\n\nfunc _on_coin_picked_up():\n\tcoins += 1\n\tsay(\"Coins: %d of 3\" % coins)\n"}, {"label": "Up and down guard", "cap": "In a copy of `guard.gd`. Swap the two ends for `top_end` and `bottom_end`.", "code": "var top_end = 100\nvar bottom_end = 300\n\n\nfunc _process(delta):\n\tposition.y += speed * delta\n\tif position.y > bottom_end:\n\t\tspeed = -140\n\tif position.y \u003c top_end:\n\t\tspeed = 140\n"}, {"label": "Countdown", "cap": "In `room.gd`. It replaces your `_process`, so keep your lines for the R key above it.", "code": "var time_left = 60.0\n\n\nfunc _process(delta):\n\tif game_over:\n\t\treturn\n\ttime_left -= delta\n\t$HUD/Clock.text = clock_text(time_left)\n\tif time_left \u003c= 0:\n\t\tend_game(\"Too slow. Press R to try again.\")\n"}, {"label": "Slow floor", "cap": "An `Area2D` with both `body_entered` and `body_exited` connected to itself.", "code": "extends Area2D\n\n\nfunc _on_body_entered(body):\n\tif body.name == \"Player\":\n\t\tbody.speed = 90\n\n\nfunc _on_body_exited(body):\n\tif body.name == \"Player\":\n\t\tbody.speed = 220\n"}]}, {"type": "tasks", "tab": "Build", "title": "Build your part", "lead": "Work on your own files. Run it after every small change.", "tasks": [{"t": "Open yesterday's project. Only open the files you own."}, {"t": "Get your **first** object or rule working, with plain boxes for pictures."}, {"t": "Save a copy of the project folder now, called `backup`.", "hint": "If the next change breaks everything, you've lost ten minutes, not the whole day."}, {"t": "Do your second one."}, {"t": "Stuck for more than five minutes? Use the bug log, then ask your partner, then ask the teacher."}], "notes": ["**Lost your project?** Get `ourgame_v32.zip` from your Drive folder.", "**Person A** makes sure somebody can win and lose.", "**Person B** makes sure the danger and the twist work on their own."], "fields": ["What I built, and one line of it I can explain"]}, {"type": "tasks", "tab": "Join", "title": "Put the two halves together", "lead": "Do this with at least 20 minutes left. Sit at one computer.", "tasks": [{"t": "Person B: copy your scenes, scripts and pictures into the shared Drive folder."}, {"t": "Person A: close Godot, copy them into the main project folder, then open Godot again."}, {"t": "Add B's scenes to the room and connect their signals."}, {"t": "Play it. Can you win? Can you lose? Does R work?"}, {"t": "Write down anything that broke, but only fix what stops the game from being played."}], "trap": "**\"Missing dependencies\"?** A scene is looking for a file that didn't get copied. Usually it's a picture or a script.", "fields": ["What broke when we joined it, and what we did"]}, {"type": "show", "tab": "Show", "title": "Save it and show it", "do": ["Finish both sentences.", "Download your slip.", "Close Godot, delete the `.godot` folder, zip the main project as `ourgame_v33.zip`.", "Both of you upload the zip and your own slip."], "fields": ["Our game can / can't be won yet. Next we need to ...", "I helped my partner by ... or my partner helped me by ..."]}], "v": "9fc72dd6"};
+"use strict";
+/* CP12 lesson engine. L is the lesson, made by build.py. */
+const $=s=>document.querySelector(s);
+function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v);}for(const k of kids.flat(9)){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)));}return e;}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* **bold** and `code` in lesson text */
+const md=s=>esc(s).replace(/`([^`]+)`/g,(_,c)=>`<code${c.includes('\n')?' class="blk"':''}>${c.replace(/\*/g,'&#42;')}</code>`).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const P=s=>h('p',{html:md(s)});
+const KEY='cp12-lesson-'+L.n;
+const teacher=location.hash==='#teacher';
+let S={cur:0,max:0,d:{}};
+/* Chrome can briefly miss localStorage right after a refresh, so a second copy
+   travels with the tab itself (history.state). The newest copy wins. */
+for(const read of[()=>localStorage.getItem(KEY),()=>history.state&&history.state[KEY]])try{const o=JSON.parse(read());if(o&&o.d&&o.v===L.v&&(o.at||0)>=(S.at||0))S=o;}catch(e){}
+S.v=L.v;
+const save=()=>{S.at=Math.max(Date.now(),(S.at||0)+1);const t=JSON.stringify(S);try{localStorage.setItem(KEY,t);}catch(e){}try{history.replaceState({[KEY]:t},'');}catch(e){}};
+const D=id=>S.d[id]||(S.d[id]={});
+
+/* ---------- code ---------- */
+const RX=/(#.*$)|("(?:[^"\\]|\\.)*"|\$[A-Za-z0-9_\/]+)|\b(func|var|extends|signal|pass|while|if|elif|else|def|return|and|or|not|true|false|null|True|False|break|in|for|import)\b|\b(\d+(?:\.\d+)?)\b|\b([a-z_]\w*)\b(?=\()/g;
+function hl(line){let o='',i=0;line.replace(RX,(m,c,s,k,d,f,at)=>{o+=esc(line.slice(i,at))+`<span class="${c?'c':s?'s':k?'k':d?'d':'f'}">${esc(m)}</span>`;i=at+m.length;return m;});return (o+esc(line.slice(i)))||' ';}
+function codeEl(src,o={}){const e=h('div',{class:'code'+(src.split('\n').length>26?' tight':''),tabindex:0,role:'region','aria-label':'Program'});
+  src.replace(/\n$/,'').split('\n').forEach((t,i)=>e.append(o.click?h('button',{class:'l','data-n':i+1,html:hl(t),onclick:()=>o.click(i+1)}):h('span',{class:'l','data-n':i+1,html:hl(t)})));return e;}
+function mark(el,n){el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));const l=n&&el.querySelector(`[data-n="${n}"]`);if(l){l.classList.add('on');const y=l.offsetTop-el.offsetTop;if(y<el.scrollTop+20||y>el.scrollTop+el.clientHeight-60)el.scrollTop=y-el.clientHeight/2;}}
+/* output: typed answers are wrapped in \u0001..\u0002 and errors in \u0003..\u0004 */
+const outHtml=s=>esc(s).replace(/\u0001/g,'<span class="typed">').replace(/\u0003/g,'<span class="err">').replace(/[\u0002\u0004]/g,'</span>');
+const outEl=s=>h('div',{class:'out',html:outHtml(s)});
+const kind=v=>/^\(/.test(v)?'x and y':/^(true|false)$/.test(v)?'true or false':v.l?'list':v.d?'dictionary':/^['"]/.test(v)?'text':/^(True|False)$/.test(v)?'true or false':v==='None'?'nothing':'number';
+/* a list is a row of numbered slots, a dictionary is a two-column table */
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const boxEl=v=>v.l?h('div',{class:'slots'},v.l.length?v.l.map((x,i)=>h('div',{},h('i',{},i),h('span',{},x))):h('span',{},'empty')):v.d?h('div',{class:'pairs'},v.d.length?v.d.map(([a,b])=>h('div',{},h('span',{class:'key'},a),h('span',{},b))):h('span',{},'empty')):h('span',{},v);
+function varsEl(vars,prev){return h('div',{class:'vars'},Object.entries(vars).map(([k,v])=>h('div',{class:'var'+(prev&&!same(prev[k],v)?' new':'')},h('b',{},k),boxEl(v),h('small',{},kind(v)))));}
+const filesEl=f=>Object.keys(f).length?Object.entries(f).map(([n,t])=>h('div',{class:'paper'},h('b',{},n),h('pre',{},t||'(empty)'))):[h('div',{class:'paper none'},'No file yet')];
+/* the three rooms of lesson 12 */
+function mapEl(here){const r=(k,x,y)=>`<g class="${k===here?'on':''}"><rect x="${x}" y="${y}" width="130" height="62" rx="6"/><text x="${x+65}" y="${y+38}">${k}</text></g>`;
+  return h('div',{html:`<svg class="map" viewBox="0 0 330 190" role="img" aria-label="Map. The player is in the ${here}"><path d="M75 74V118M140 42H190"/>${r('hall',10,12)}${r('library',190,12)}${r('cell',10,118)}</svg>`}).firstChild;}
+function grab(name,text){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type:'text/plain'})),download:name});document.body.append(a);a.click();a.remove();}
+async function copy(text,btn){let ok=true;try{await navigator.clipboard.writeText(text);}catch(e){const t=h('textarea',{},text);document.body.append(t);t.select();ok=document.execCommand('copy');t.remove();}const old=btn.textContent;btn.textContent=ok?'Copied':'Select the text and press Ctrl+C';setTimeout(()=>btn.textContent=old,1600);}
+const fileBtns=f=>h('div',{class:'acts'},h('button',{class:'go',onclick:()=>f.zip?grabZip(f.name,f.zip):grab(f.name,f.code)},'Download '+f.name),f.zip&&h('span',{class:'note'},'Extract All, then Import it in Godot.'));
+
+/* ---------- pictures ---------- */
+function door(st){const open=st==='open',al=st==='alarm';
+  return h('span',{html:`<svg viewBox="0 0 200 220" role="img" aria-label="${open?'The door is open':al?'The door is shut and the alarm light is on':'The door is shut'}">
+  <rect x="20" y="14" width="160" height="200" rx="4" fill="#3a4b5e"/><rect x="36" y="30" width="128" height="184" fill="${open?'#f7dc9a':'#0a121d'}"/>
+  ${open?'<path d="M36 30 L74 48 V214 H36Z" fill="#8a5b3a"/><circle cx="66" cy="128" r="4" fill="#f5b335"/>':'<rect x="36" y="30" width="128" height="184" fill="#8a5b3a"/><rect x="52" y="48" width="96" height="62" rx="3" fill="#744a2e"/><rect x="52" y="126" width="96" height="72" rx="3" fill="#744a2e"/><circle cx="150" cy="120" r="6" fill="#f5b335"/>'}
+  <circle cx="100" cy="22" r="6" fill="${al?'#ff5a45':open?'#49c18a':'#55687c'}"/></svg>`}).firstChild;}
+const SHAPES=(()=>{const w=x=>`<svg viewBox="0 0 420 200" role="img"><g fill="#1b2e45" stroke="#f5b335" stroke-width="4">${x}</svg>`,t=(x,y,s)=>`<text x="${x}" y="${y}" fill="#fff" stroke="none" text-anchor="middle" font-size="22" font-family="system-ui,Segoe UI,sans-serif">${s}</text>`;
+  return{round:w(`<rect x="90" y="60" width="240" height="80" rx="40"/></g>${t(210,108,'Start')}`),box:w(`<rect x="90" y="60" width="240" height="80" rx="6"/></g>${t(210,108,'You get the key')}`),
+  dia:w(`<path d="M50 100L210 25L370 100L210 175Z"/></g>${t(210,108,'Have the key?')}`),arrow:w(`<path d="M60 100H340"/><path d="M330 82L364 100L330 118Z" fill="#f5b335"/></g>${t(200,82,'yes')}`)};})();
+function gateSvg(name,a,b,out){const w=v=>v?'#f5b335':'#5d7690',lamp=(x,y,v,t)=>`<circle cx="${x}" cy="${y}" r="21" fill="${v?'#f5b335':'#16263a'}" stroke="${w(v)}" stroke-width="3"/><text x="${x}" y="${y+6}" fill="${v?'#1a1204':'#fff'}">${v?1:0}</text>`;
+  const body={AND:'M150 40H200A60 60 0 0 1 200 160H150Z',OR:'M140 40Q220 40 268 100Q220 160 140 160Q172 100 140 40Z',NOT:'M150 45L246 100L150 155Z'}[name];
+  return `<svg class="gate" viewBox="0 0 400 200" role="img" aria-label="${name} gate. ${b==null?`Input ${+a}`:`Inputs ${+a} and ${+b}`}. Output ${+out}"><g fill="none" stroke-width="5">${b==null?`<path stroke="${w(a)}" d="M56 100H150"/>`:`<path stroke="${w(a)}" d="M56 68H155"/><path stroke="${w(b)}" d="M56 132H155"/>`}<path stroke="${w(out)}" d="M256 100H340"/></g><path d="${body}" fill="#26405c" stroke="#a9bccf" stroke-width="3"/>${name==='NOT'?'<circle cx="256" cy="100" r="10" fill="#0b1522" stroke="#a9bccf" stroke-width="3"/>':''}<text x="${name==='NOT'?180:196}" y="107">${name}</text>${b==null?lamp(35,100,a):lamp(35,68,a)+lamp(35,132,b)}${lamp(362,100,out)}</svg>`;}
+function visual(v){return h('div',{class:'stage'+(v.img?' pic':'')},v.pair&&pairEl(v.pair),v.tree&&treeEl(v.tree),v.img&&imgEl(v.img),v.room&&roomEl(v.room),
+  v.code&&codeEl(v.code),
+  (v.door||v.vars)&&h('div',{class:'scene'},v.door&&door(v.door),v.vars&&varsEl(v.vars,v.prev||{})),
+  v.map&&h('div',{class:'scene'},mapEl(v.map)),
+  v.gate&&h('div',{class:'scene',html:gateSvg(...v.gate)}),
+  v.swatch&&h('div',{class:'swatch',style:'background:'+v.swatch},),
+  v.files&&h('div',{},h('p',{class:'lab'},'Saved on the computer'),filesEl(v.files)),
+  v.note&&h('div',{class:'paper'},h('b',{},v.note[0]),h('pre',{},v.note[1])),
+  v.shape&&h('div',{class:'scene',html:SHAPES[v.shape]}),
+  v.mach&&h('div',{class:'mach'},h('span',{class:'in'},v.mach[0]),h('i',{},'→'),h('span',{class:'mid'},v.mach[1]),h('i',{},'→'),h('span',{class:'rt'},v.mach[2])),
+  v.out!=null&&h('div',{},h('p',{class:'lab'},'In the Output panel'),outEl(v.out)));}
+
+/* ---------- one question ---------- */
+function question(id,q,onDone,small){const d=D(id);if(small&&d.ok)return h('div',{},h('p',{class:'q',html:md(q.q)}),h('div',{class:'fb good',html:`<b>${md(q.o[q.a])}.</b> ${md(q.why)}`}));const fb=h('div',{class:'fb','aria-live':'polite'});
+  const bs=q.o.map((t,i)=>h('button',{html:md(t),onclick(){d.tries=(d.tries||0)+1;if(i===q.a){d.ok=true;}else{(d.bad=d.bad||[]).push(i);}paint(true);onDone();}}));
+  function paint(){bs.forEach((b,i)=>{b.className=d.ok&&i===q.a?'right':(d.bad||[]).includes(i)?'wrong':'';b.disabled=!!d.ok||(d.bad||[]).includes(i);});
+    fb.className='fb'+(d.ok?' good':d.bad?' bad':'');fb.innerHTML=d.ok?'Yes. '+md(q.why):d.bad?'Not that one. '+md(q.hint):'';}
+  paint();return h('div',{},h('p',{class:'q',html:md(q.q)}),h('div',{class:'opts'},bs),fb,h('div',{class:'tkey'},'Answer: ',h('span',{html:md(q.o[q.a])})));}
+
+/* ---------- step types: each returns {el, need()} ; need() is '' when finished ---------- */
+const T={
+quiz(s,id,ch){return{el:h('div',{},s.lead&&P(s.lead),h('div',{class:'quiz'},s.qs.map((q,i)=>h('div',{class:'card'},question(id+'.'+i,q,ch))))),
+  need:()=>{const left=s.qs.filter((q,i)=>!D(id+'.'+i).ok).length;return left?`${left} ${left>1?'questions':'question'} left`:'';}};},
+poke(s,id,ch){const d=D(id);d.seen=d.seen||[];const box=h('div'),cap=h('div',{class:'card cap','aria-live':'polite'});
+  const bs=s.chips.map((c,i)=>h('button',{html:md(c.label),onclick(){if(!d.seen.includes(i))d.seen.push(i);d.at=i;show();ch();}}));
+  function show(){const c=s.chips[d.at];bs.forEach((b,i)=>{b.setAttribute('aria-pressed',i===d.at);b.className=d.seen.includes(i)?'seen':'';});
+    if(c){box.replaceChildren(visual(c));cap.innerHTML=md(c.cap);}else{box.replaceChildren(visual(s.first||{}));cap.innerHTML=md(s.ask);}}
+  show();return{el:h('div',{class:'two'},h('div',{class:'stack say'},h('div',{},s.say.map(P)),s.trap&&h('div',{class:'trap'},P(s.trap))),h('div',{class:'stack'},h('div',{class:'chips'},bs),box,cap)),
+  need:()=>d.seen.length<s.chips.length?`Try ${s.chips.length===2?'both':'all '+s.chips.length} buttons`:''};},
+examples(s){return{el:h('div',{},s.lead&&P(s.lead),h('div',{class:'ex'},s.items.map(x=>h('div',{class:'card'},h('h3',{},x.title),x.vis?visual(x.vis):x.text?h('div',{class:'paper'},h('pre',{},x.text)):codeEl(x.code),x.out!=null&&h('div',{},h('p',{class:'lab'},'In the Output panel'),outEl(x.out)),x.files&&h('div',{},h('p',{class:'lab'},'Saved on the computer'),filesEl(x.files)),P(x.because))))),need:()=>''};},
+/* write predictions, run in Thonny, then check */
+predict(s,id,ch){const d=D(id);d.t=d.t||[];d.r=d.r||[];d.f=d.f||[];const list=h('div');
+  function show(){list.replaceChildren(...s.qs.map((q,i)=>h('div',{class:'field'},h('label',{for:id+i,html:md(`${i+1}. ${q.q}`)}),
+      h('textarea',{id:id+i,rows:1,readonly:d.ran,oninput(e){d.t[i]=e.target.value;ch();}},d.t[i]||''),
+      d.ran&&h('div',{class:'acts',style:'margin-top:6px'},h('span',{},'Was that right?'),['Yes','Not quite'].map(v=>h('button',{'aria-pressed':d.r[i]===v,class:d.r[i]===v?'go':'',onclick(){d.r[i]=v;show();ch();}},v))),
+      d.r[i]&&h('div',{class:'fb '+(d.r[i]==='Yes'?'good':'bad'),html:'What it does: '+md(q.a)}))),
+    d.ran?'':h('button',{class:'go',id:'ranBtn',disabled:!full(),onclick(){d.ran=true;show();ch();}},'I ran it in Godot'));}
+  const full=()=>s.qs.every((q,i)=>(d.t[i]||'').trim());
+  show();return{el:h('div',{class:'two wide'},h('div',{class:'stack'},s.vis?visual(s.vis):[h('p',{class:'lab'},s.file.label),codeEl(s.file.code)],fileBtns(s.file)),h('div',{},P(s.lead),list,h('div',{class:'tkey'},s.qs.map((q,i)=>P(`${i+1}. ${q.a}`))))),
+  need(){const b=$('#ranBtn');if(b)b.disabled=!full();return !full()?'Write every prediction before you run it':!d.ran?'Run it in Godot, then press the button':s.qs.some((q,i)=>!d.r[i])?'Mark each prediction':'';}};},
+/* prediction table checked against recorded runs */
+table(s,id,ch){const d=D(id);d.p=d.p||{};const wrap=h('div');
+  const full=()=>s.rows.every((r,i)=>d.p[i]);
+  function show(){wrap.replaceChildren(h('table',{},h('thead',{},h('tr',{},s.head.map(t=>h('th',{},t)),h('th',{},s.mine||'Your prediction'),d.ran&&h('th',{},s.result||'What it does'))),h('tbody',{},s.rows.map((r,i)=>h('tr',{},r.c.map(t=>h('td',{html:md(t)})),
+      h('td',{},h('select',{'aria-label':'Prediction for row '+(i+1),disabled:d.ran,onchange(e){d.p[i]=e.target.value;b.disabled=!full();ch();}},h('option',{value:''},'Choose'),s.choices.map(c=>h('option',{value:c,selected:d.p[i]===c},c)))),
+      d.ran&&h('td',{class:'fb '+(d.p[i]===r.a?'good':'bad')},(d.p[i]===r.a?'✓ ':'✗ ')+r.a))))),b);}
+  const b=h('button',{class:'go',style:'margin-top:12px',disabled:!full(),onclick(){d.ran=true;b.remove();show();b.remove();ch();}},(s.ran||'I tried every row in Godot'));
+  show();if(d.ran)b.remove();
+  return{el:h('div',{class:'two wide'},h('div',{class:'stack'},s.vis?visual(s.vis):[h('p',{class:'lab'},s.file.label),codeEl(s.file.code)],fileBtns(s.file)),h('div',{},P(s.lead),wrap,h('div',{class:'tkey'},s.rows.map((r,i)=>P(`Row ${i+1}: ${r.a}`))))),
+  need:()=>!full()?(s.first||'Predict every row first'):!d.ran?(s.wait||'Try every row in Godot, then press the button'):''};},
+/* step through recorded runs of the program */
+trace(s,id,ch){const d=D(id);d.run=d.run||0;d.i=d.i||0;d.end=d.end||[];const code=codeEl(s.code),side=h('div',{class:'stack'}),ps=h('div',{class:'stack'});
+  const chips=s.runs.map((r,i)=>h('button',{html:md(r.label),onclick(){d.run=i;d.i=0;show();ch();}}));
+  const back=h('button',{onclick(){d.i--;show();ch();}},'Step back'),next=h('button',{class:'go',id:'stepBtn',onclick(){d.i++;show();ch();}},'Run this line');
+  const again=h('button',{onclick(){d.i=0;show();ch();}},'Start again');
+  const pr=s.prompts.map((p,i)=>{const el=h('div',{class:'prompt'}),q=h('div'),fill=()=>q.replaceChildren(question(id+'.'+i,p,()=>{if(D(id+'.'+i).ok)fill();show();ch();},true));fill();el.append(h('p',{class:'do',html:md(p.do)}),q);return{el,q,p,i};});
+  function show(){const r=s.runs[d.run],st=r.steps[d.i],pv=r.steps[d.i-1];const last=d.i===r.steps.length-1;if(last&&!d.end.includes(d.run))d.end.push(d.run);
+    chips.forEach((b,i)=>{b.setAttribute('aria-pressed',i===d.run);b.className=d.end.includes(i)?'seen':'';});
+    mark(code,st.n);back.disabled=d.i===0;next.disabled=last;
+    if(s.map||st.f)side.className='stack tight';const vals=Object.fromEntries(Object.entries(st.v).filter(([k])=>k!==s.map));/* s.map names the dictionary the map stands for */
+    side.replaceChildren(...[h('div',{},h('p',{class:'lab'},'What the computer remembers'+(st.fn?`, inside ${st.fn}`:'')),varsEl(vals,pv&&pv.fn===st.fn?pv.v:st.v)),
+      s.map&&h('div',{},h('p',{class:'lab'},'The map stored in ',h('code',{},s.map)),mapEl(st.v.here?JSON.parse(st.v.here):'')),st.f&&h('div',{},h('p',{class:'lab'},'Saved on the computer'),filesEl(st.f)),
+      h('div',{},h('p',{class:'lab'},'In the Output panel'),outEl(st.o)),h('p',{class:'note',style:'margin:0'},last?(r.err?'The program stopped with an error.':'The program has finished.'):st.r?`${st.fn} sends back ${st.r}.`:'The highlighted line runs next.')].filter(Boolean));
+    if(s.map){const[,m,o]=side.children,row=h('div',{class:'maprow'});m.before(row);row.append(m,o);}/* map and screen side by side */
+    const oe=side.querySelector('.out');oe.scrollTop=1e6;
+    let open=true;pr.forEach(x=>{const met=d.end.includes(x.p.run),ok=D(id+'.'+x.i).ok;x.el.hidden=!open;x.el.className='prompt q1'+(met?' met':'');x.q.hidden=!met;if(!ok)open=false;});}
+  ps.append(...pr.map(x=>x.el));show();
+  return{el:h('div',{class:'two wide'},h('div',{class:'stack'},P(s.lead),code,h('div',{class:'acts'},next,back,again)),h('div',{class:'stack'},s.runs.length>1&&h('div',{class:'chips'},chips),side,ps)),
+  need:()=>pr.every(x=>D(id+'.'+x.i).ok)?'':'Step through and answer the question on the right'};},
+/* click the line that does the job */
+lines(s,id,ch){const d=D(id);d.got=d.got||0;const say=h('div',{class:'stack'});let miss='';
+  const code=codeEl(s.code,{click(n){if(d.got>=s.jobs.length)return;const j=s.jobs[d.got];if(j.n.includes(n)){d.got++;miss='';}else miss=j.hint;show();ch();}});
+  function show(){code.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));if(d.got)code.querySelector(`[data-n="${s.jobs[d.got-1].n[0]}"]`).classList.add('hit');
+    say.replaceChildren(P(s.lead),...s.jobs.slice(0,d.got+1).map((j,i)=>h('div',{class:'prompt'+(i<d.got?' met':'')},h('p',{class:'do',html:md(j.do)}),i<d.got?h('div',{class:'fb good',html:md('Line '+j.n[0]+'. '+j.why)}):miss&&h('div',{class:'fb bad',html:'Not that line. '+md(miss)}))),h('div',{class:'tkey'},s.jobs.map(j=>P(`${j.do} Line ${j.n.join(' or ')}`))));}
+  show();return{el:h('div',{class:'two wide'},code,say),need:()=>d.got<s.jobs.length?'Click the line that does each job':''};},
+/* things to do at the desk or in Thonny */
+tasks(s,id,ch){const d=D(id);d.c=d.c||[];d.t=d.t||[];
+  return{el:h('div',{class:'two'},h('div',{class:'card'},s.lead&&P(s.lead),s.tasks.map((t,i)=>h('div',{class:'task'},h('input',{type:'checkbox',id:id+'c'+i,checked:!!d.c[i],onchange(e){d.c[i]=e.target.checked;ch();}}),h('div',{},h('label',{for:id+'c'+i,html:md(t.t)}),t.hint&&h('details',{},h('summary',{},'Hint'),P(t.hint)),t.key&&h('div',{class:'tkey',html:md(t.key)}))))),
+    h('div',{class:'stack'},s.file&&fileBtns(s.file),s.vis&&visual(s.vis),(s.notes||[]).map(P),(s.fields||[]).map((f,i)=>h('div',{class:'field'},h('label',{for:id+'t'+i,html:md(f)}),h('textarea',{id:id+'t'+i,rows:2,oninput(e){d.t[i]=e.target.value;ch();}},d.t[i]||''))),s.makes&&h('div',{class:'acts'},h('button',{class:'go',onclick:()=>grab(s.makes.name,s.makes.heads.map((x,i)=>`${x}\r\n${'-'.repeat(x.length)}\r\n${d.t[i]||''}\r\n`).join('\r\n'))},'Download '+s.makes.name)),s.trap&&h('div',{class:'trap'},P(s.trap)))),
+  need:()=>s.tasks.some((t,i)=>!t.opt&&!d.c[i])?'Tick each job when it is done':(s.fields||[]).some((f,i)=>!(d.t[i]||'').trim())?'Fill in each box':''};},
+/* eight switches, each worth twice the one to its right */
+bits(s,id,ch){const d=D(id);d.on=d.on||Array(s.width).fill(0);d.got=d.got||0;const val=i=>2**(s.width-1-i),sum=()=>d.on.reduce((t,b,i)=>t+b*val(i),0),box=h('div',{class:'stack'}),side=h('div',{class:'stack'});
+  function show(){const parts=d.on.map((b,i)=>b?val(i):0).filter(Boolean);
+    box.replaceChildren(h('div',{class:'bits'},d.on.map((b,i)=>h('button',{class:b?'on':'','aria-pressed':!!b,'aria-label':`Switch worth ${val(i)}`,onclick(){d.on[i]=b?0:1;while(d.got<s.goals.length&&s.goals[d.got].n===sum())d.got++;show();ch();box.querySelectorAll('button')[i].focus();}},h('i',{},val(i)),h('b',{},b)))),
+      h('div',{class:'card cap'},h('div',{},parts.length?parts.join(' + ')+' = ':'All off = ',h('b',{},sum())),h('div',{},'Binary: ',h('code',{},d.on.join('')))));
+    side.replaceChildren(...s.goals.slice(0,d.got+1).map((g,i)=>h('div',{class:'prompt'+(i<d.got?' met':'')},h('p',{class:'do',html:md(g.do)}),i<d.got&&h('div',{class:'fb good',html:md(g.why)}))),h('div',{class:'tkey'},s.goals.map(g=>P(`${g.do} ${g.n.toString(2).padStart(s.width,'0')}`))));}
+  show();return{el:h('div',{class:'two'},h('div',{class:'stack say'},h('div',{},s.say.map(P)),s.trap&&h('div',{class:'trap'},P(s.trap)),box),side),need:()=>d.got<s.goals.length?'Flip the switches to reach each number':''};},
+/* red, green and blue, one byte each */
+mix(s,id,ch){const d=D(id);d.c=d.c||[0,0,0];d.got=d.got||0;const hx=n=>n.toString(16).toUpperCase().padStart(2,'0'),code=()=>'#'+d.c.map(hx).join(''),box=h('div',{class:'stack'}),side=h('div',{class:'stack'});
+  function show(){box.replaceChildren(h('div',{class:'swatch',style:'background:'+code()}),h('table',{},h('tbody',{},['Red','Green','Blue'].map((t,i)=>h('tr',{},h('th',{},t),h('td',{},h('div',{class:'chips'},[0,51,102,153,204,255].map(n=>h('button',{'aria-pressed':d.c[i]===n,'aria-label':`${t} ${hx(n)}`,onclick(){d.c[i]=n;while(d.got<s.goals.length&&s.goals[d.got].c===code())d.got++;show();ch();}},hx(n))))),h('td',{},h('code',{},d.c[i].toString(2).padStart(8,'0'))),h('td',{},d.c[i]))))),h('div',{class:'card cap'},'Colour code: ',h('code',{},code())));
+    side.replaceChildren(...s.goals.slice(0,d.got+1).map((g,i)=>h('div',{class:'prompt'+(i<d.got?' met':'')},h('p',{class:'do',html:md(g.do)}),i<d.got&&h('div',{class:'fb good',html:md(g.why)}))),h('div',{class:'tkey'},s.goals.map(g=>P(`${g.do} ${g.c}`))));}
+  show();return{el:h('div',{class:'two wide'},h('div',{class:'stack'},s.say.map(P),box),side),need:()=>d.got<s.goals.length?'Mix each colour':''};},
+sim(s,id,ch){return simStep(s,id,ch,D(id));},
+spots(s,id,ch){return spotStep(s,id,ch,D(id));},
+show(s,id,ch){const d=D(id);d.t=d.t||[];const slip=h('div',{class:'card slip'});
+  const upd=()=>slip.textContent=makeSlip();
+  const el=h('div',{class:'two'},h('div',{},h('ol',{},s.do.map(x=>h('li',{html:md(x)}))),s.fields.map((f,i)=>h('div',{class:'field'},h('label',{for:id+'t'+i,html:md(f)}),h('textarea',{id:id+'t'+i,rows:2,oninput(e){d.t[i]=e.target.value;upd();ch();}},d.t[i]||'')))),
+    h('div',{class:'stack'},h('p',{class:'lab'},'Your slip'),slip,h('div',{class:'acts'},h('button',{class:'go',id:'dlSlip',onclick(){d.saved=true;grab(slipName,makeSlip());ch();}},'Download '+slipName),h('button',{onclick(e){copy(makeSlip(),e.target);}},'Copy the text'))));
+  upd();return{el,need:()=>s.fields.some((f,i)=>!(d.t[i]||'').trim())?'Finish each sentence':!d.saved?'Download your slip':''};}
+};
+const slipName=`lesson${String(L.n).padStart(2,'0')}_slip.txt`;
+const plain=s=>s.replace(/[`]|\*\*/g,'');
+function makeSlip(){const o=[`CP12 lesson ${L.n}: ${L.title}`,''];
+  L.steps.forEach((s,k)=>{const id='s'+k,d=D(id);
+    if(s.type==='predict'){o.push('MY PREDICTIONS');s.qs.forEach((q,i)=>o.push(`${i+1}. ${plain(q.q)}`,`   ${d.t?.[i]||'(blank)'}  [${d.r?.[i]==='Yes'?'right':d.r?.[i]?'not quite':'not marked'}]`));o.push('');}
+    if(s.type==='table'){const r=s.rows.filter((x,i)=>d.p?.[i]===x.a).length;o.push(`PREDICTION TABLE: ${r} of ${s.rows.length} rows right`,'');}
+    if(s.type==='quiz'){const r=s.qs.filter((q,i)=>D(id+'.'+i).ok&&D(id+'.'+i).tries===1).length;o.push(`${s.tab.toUpperCase()}: ${r} of ${s.qs.length} right first time`,'');}
+    if(s.type==='tasks'){o.push(s.tab.toUpperCase());s.tasks.forEach((t,i)=>o.push(`[${d.c?.[i]?'x':' '}] ${plain(t.t)}`));(s.fields||[]).forEach((f,i)=>o.push(plain(f),`   ${d.t?.[i]||'(blank)'}`));o.push('');}
+    if(s.type==='show'){o.push('IN MY OWN WORDS');s.fields.forEach((f,i)=>o.push(plain(f),`   ${d.t?.[i]||'(blank)'}`));}});
+  return o.join('\r\n');}
+
+/* ---------- Godot lessons: scene trees, real screenshots, a small copy of the room ---------- */
+const ART={"player": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\"><ellipse cx=\"24\" cy=\"27\" rx=\"20\" ry=\"11\" fill=\"#2f78c4\" stroke=\"#17426f\" stroke-width=\"2\"/><path d=\"M8 24Q7 12 13 9M40 24Q41 12 35 9\" fill=\"none\" stroke=\"#2f78c4\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"13\" cy=\"8\" r=\"3.6\" fill=\"#e3b58f\"/><circle cx=\"35\" cy=\"8\" r=\"3.6\" fill=\"#e3b58f\"/><circle cx=\"24\" cy=\"24\" r=\"10\" fill=\"#3b2a20\"/><path d=\"M15.5 19a10 10 0 0 1 17 0Q24 15 15.5 19Z\" fill=\"#e3b58f\"/></svg>", "guard": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\"><ellipse cx=\"24\" cy=\"27\" rx=\"20\" ry=\"11\" fill=\"#a33b32\" stroke=\"#5e1d18\" stroke-width=\"2\"/><path d=\"M8 24Q7 12 13 9M40 24Q41 12 35 9\" fill=\"none\" stroke=\"#a33b32\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"13\" cy=\"8\" r=\"3.6\" fill=\"#e3b58f\"/><circle cx=\"35\" cy=\"8\" r=\"3.6\" fill=\"#e3b58f\"/><circle cx=\"24\" cy=\"24\" r=\"10\" fill=\"#3b2a20\"/><path d=\"M15.5 19a10 10 0 0 1 17 0Q24 15 15.5 19Z\" fill=\"#e3b58f\"/><circle cx=\"24\" cy=\"25\" r=\"10.5\" fill=\"#2a2f38\"/><path d=\"M14 20Q24 10 34 20Z\" fill=\"#11151b\"/></svg>", "key": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"44\" height=\"44\" viewBox=\"0 0 44 44\"><g fill=\"none\" stroke=\"#f2bf3a\" stroke-width=\"5\"><circle cx=\"13\" cy=\"22\" r=\"8\"/><path d=\"M21 22H40M33 22V31M39 22V29\"/></g></svg>", "desk": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"60\" viewBox=\"0 0 120 60\"><rect x=\"1\" y=\"1\" width=\"118\" height=\"58\" rx=\"4\" fill=\"#7a5235\" stroke=\"#4c311e\" stroke-width=\"2\"/><path d=\"M4 20H116M4 40H116\" stroke=\"#6a452b\" stroke-width=\"2\"/><rect x=\"16\" y=\"12\" width=\"30\" height=\"36\" fill=\"#e9e4d6\"/><path d=\"M21 20H41M21 27H41M21 34H35\" stroke=\"#8b8676\" stroke-width=\"2\"/><circle cx=\"92\" cy=\"30\" r=\"11\" fill=\"#d8dee5\"/><circle cx=\"92\" cy=\"30\" r=\"6\" fill=\"#4b3426\"/></svg>", "door": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"104\" viewBox=\"0 0 24 104\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"102\" fill=\"#94633d\" stroke=\"#53351f\" stroke-width=\"2\"/><rect x=\"6\" y=\"9\" width=\"12\" height=\"38\" fill=\"#7d5030\"/><rect x=\"6\" y=\"57\" width=\"12\" height=\"38\" fill=\"#7d5030\"/><circle cx=\"12\" cy=\"52\" r=\"3.4\" fill=\"#f2bf3a\"/></svg>", "block": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\"><rect x=\"1\" y=\"1\" width=\"46\" height=\"46\" rx=\"2\" fill=\"#5b6f86\" stroke=\"#39495b\" stroke-width=\"2\"/><path d=\"M8 8H40V40H8Z\" fill=\"none\" stroke=\"#6f849c\" stroke-width=\"2\"/></svg>", "switch": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"56\" height=\"56\" viewBox=\"0 0 56 56\"><rect x=\"2\" y=\"2\" width=\"52\" height=\"52\" rx=\"6\" fill=\"#26333f\" stroke=\"#8fa3b7\" stroke-width=\"3\"/><circle cx=\"28\" cy=\"28\" r=\"14\" fill=\"#5ab8ff\"/><path d=\"M28 18V28\" stroke=\"#0b1522\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M21 22a10 10 0 1 0 14 0\" fill=\"none\" stroke=\"#0b1522\" stroke-width=\"4\"/></svg>", "floor": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 96 96\"><rect width=\"96\" height=\"96\" fill=\"#2b3a4b\"/><path d=\"M0 0H96V96\" fill=\"none\" stroke=\"#324558\" stroke-width=\"2\"/></svg>"};
+function grabZip(name,b){const raw=atob(b),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);const a=h('a',{href:URL.createObjectURL(new Blob([u],{type:'application/zip'})),download:name});document.body.append(a);a.click();a.remove();}
+const pairEl=p=>h('div',{class:'pair'},h('div',{},h('p',{class:'lab'},'Python'),codeEl(p[0])),h('div',{},h('p',{class:'lab'},'GDScript, in Godot'),codeEl(p[1])));
+/* tree rows: [depth, type, name, 'new' when it was just added] */
+const treeEl=t=>h('div',{class:'tree',role:'group','aria-label':'Scene tree'},t.map(([d,k,n,x])=>h('div',{class:(/Label|Rect|CanvasLayer/.test(k)?'Control ':'')+k+(x?' new':''),style:`margin-left:${d*26}px`},h('i',{}),h('b',{},n),h('small',{},k))));
+const imgEl=i=>h('img',{class:'shot',src:i.src,alt:i.alt||'Godot',width:i.w,height:i.h,style:'height:auto'});
+/* the room, drawn with the same pictures and positions as the Godot project */
+const at=(k,x,y,r,cls)=>{const m=ART[k].match(/width="(\d+)" height="(\d+)"/),w=+m[1],H=+m[2];return `<g class="${cls||''}" style="transform:translate(${x}px,${y}px) rotate(${r||0}deg)"><g transform="translate(${-w/2} ${-H/2})">${ART[k].replace(/<\/?svg[^>]*>/g,'')}</g></g>`;};
+const WALLS=[[0,0,960,24],[0,516,960,24],[0,24,24,492],[888,24,24,194],[888,322,24,194]],INNER=[468,24,24,300],BLOCKS=[[588,204,48,48],[636,204,48,48]],DOOR=[888,218,24,104];
+function roomEl(o){const s=Object.assign({x:110,y:430,r:0,key:true,inner:true,desk:true},o),b=(w,f)=>`<rect x="${w[0]}" y="${w[1]}" width="${w[2]}" height="${w[3]}" ${f}/>`;
+  return h('div',{html:`<svg class="room" viewBox="0 0 960 600" role="img" aria-label="${esc(s.alt||'The room seen from above. The player is at '+Math.round(s.x)+', '+Math.round(s.y))}">
+  ${b([0,0,960,540],'fill="#2b3a4b"')}<path d="${[1,2,3,4,5,6,7,8,9].map(i=>`M${i*96} 0V540`).join('')}${[1,2,3,4,5].map(i=>`M0 ${i*96}H960`).join('')}" stroke="#324558" stroke-width="2"/>${b([912,24,48,492],'fill="#3f6b4f"')}
+  ${WALLS.map(w=>b(w,'fill="#5b6f86"')).join('')}${s.inner?b(INNER,'fill="#5b6f86"'):b(INNER,'fill="none" stroke="#5b6f86" stroke-dasharray="6 8" stroke-width="2"')}${s.shape?b(INNER,'class="shape"'):''}
+  ${s.desk?at('desk',320,90):''}${s.blocks?at('block',612,228)+at('block',660,228):''}${s.sw?at('switch',110,110):''}${s.sw&&s.alarm===false?'<rect x="82" y="82" width="56" height="56" rx="6" fill="#0b1522aa"/>':''}
+  ${s.key?at('key',660,120,s.kr||0):''}${s.open?'':at('door',900,270)}${s.guard?at('guard',s.guard[0],s.guard[1],s.guard[2],'mv'):''}${at('player',s.x,s.y,s.r,'mv')}
+  ${s.arrow&&(s.arrow[0]||s.arrow[1])?`<path d="M${s.x} ${s.y}l${s.arrow[0]*.6} ${s.arrow[1]*.6}" stroke="#f5b335" stroke-width="7"/><circle cx="${s.x+s.arrow[0]*.6}" cy="${s.y+s.arrow[1]*.6}" r="10" fill="#f5b335"/>`:''}
+  <rect y="540" width="960" height="60" fill="#0b1522"/><text x="28" y="579">${esc(s.msg==null?'Find a way out.':s.msg)}</text>${s.lives!=null?`<text x="650" y="579">Lives: ${s.lives}</text>`:''}<text x="932" y="579" text-anchor="end">${s.clock||'00:00'}</text></svg>`}).firstChild;}
+/* move like move_and_slide: 60 small steps a second, the player is a circle of radius 18 */
+function walk(p,vx,vy,n,walls){const hit=()=>walls.some(([x,y,w,H])=>{const cx=Math.max(x,Math.min(p.x,x+w)),cy=Math.max(y,Math.min(p.y,y+H));return (p.x-cx)**2+(p.y-cy)**2<18*18;});
+  for(let i=0;i<n;i++){p.x+=vx/60;if(hit())p.x-=vx/60;p.y+=vy/60;if(hit())p.y-=vy/60;}}
+const SIMS={
+/* lesson 23: the same turn, with and without delta */
+frames:{init:()=>({n:0,fps:60,a:0,b:0,t:0}),btns:g=>['Next frame','Play one second','Computer: '+(g.fps===60?'fast, 60 frames a second':'slow, 30 frames a second')],
+  press(g,i,ev){const one=()=>{g.n++;g.t+=1/g.fps;g.a+=2/g.fps;g.b+=.05;};if(i===2){g.fps=90-g.fps;g.n=g.t=g.a=g.b=0;}if(i===0){one();if(g.n===3)ev('three');}if(i===1){g.n=g.t=g.a=g.b=0;for(let k=0;k<g.fps;k++)one();ev(g.fps===60?'fast':'slow');}},
+  view(g){const deg=r=>Math.round(r*180/Math.PI)+'°',k=(t,r)=>h('div',{class:'card'},h('code',{},t),h('div',{html:`<svg viewBox="-30 -30 60 60" role="img" aria-label="The key has turned ${deg(r)}">${at('key',0,0,r*180/Math.PI)}</svg>`}),h('b',{},deg(r)));
+    return{pic:h('div',{class:'keys'},k('rotation += 2 * delta',g.a),k('rotation += 0.05',g.b)),vars:{frame:String(g.n),delta:(1/g.fps).toFixed(3),'seconds passed':g.t.toFixed(2)}};}},
+/* lesson 24: keys make a velocity, velocity makes movement */
+move:{init:()=>({x:300,y:300,v:[0,0]}),btns:()=>['Hold right','Hold up','Hold right and down','Let go'],
+  press(g,i,ev){const d=[[1,0],[0,-1],[Math.SQRT1_2,Math.SQRT1_2],[0,0]][i];g.v=d.map(n=>n*220);if(g.x>380||g.y<120||g.y>450){g.x=300;g.y=300;}walk(g,g.v[0],g.v[1],20,[...WALLS]);ev(['right','up','both','none'][i]);},
+  view:g=>({pic:roomEl({x:g.x,y:g.y,arrow:g.v}),vars:{velocity:`(${g.v.map(n=>Math.round(n)).join(', ')})`,'velocity.x':String(Math.round(g.v[0])),'velocity.y':String(Math.round(g.v[1]))}})},
+/* lesson 25: a picture stops nobody */
+wall:{init:()=>({x:380,y:150,pic:true,shape:false}),btns:g=>['Walk right','Collision shape: '+(g.shape?'on':'off'),'Picture: '+(g.pic?'shown':'hidden')],
+  press(g,i,ev){if(i===0){g.x=380;walk(g,220,0,50,[...WALLS,...(g.shape?[INNER]:[])]);ev((g.pic?'p':'-')+(g.shape?'s':'-'));}else{g.x=380;if(i===1)g.shape=!g.shape;else g.pic=!g.pic;}},
+  view:g=>({pic:roomEl({x:g.x,y:g.y,inner:g.pic,shape:g.shape}),vars:{'player x':String(Math.round(g.x))}})},
+/* lesson 26: one signal, link by link */
+signal:{init:()=>({k:0,on:true}),btns:g=>[g.k===0?'Walk onto the key':'Next link','Connection to the room: '+(g.on?'on':'off'),'Start again'],
+  press(g,i,ev){if(i===0){if(g.k<(g.on?5:4))g.k++;if(g.k===(g.on?5:4))ev(g.on?'on':'off');}else{g.k=0;if(i===1)g.on=!g.on;}},
+  view(g){const N=['The player touches the key','body_entered','_on_body_entered(body)','picked_up','_on_key_picked_up()'];
+    return{pic:h('div',{class:'stack'},roomEl({x:g.k?660:560,y:g.k?120:300,blocks:true,key:g.k<4}),h('div',{class:'chain'},N.map((t,i)=>[i>0&&h('i',{class:i===4&&!g.on?'cut':''},i===4&&!g.on?'✕':'→'),h('span',{class:i<g.k?'on':''},t)]))),vars:{has_key:g.k===5?'true':'false'},mark:[0,0,0,4,6,13][g.k]};}},
+/* lesson 29: the door rule */
+door:{init:()=>({x:110,y:430,has_key:false,alarm_on:true,open:false,msg:'Find a way out.',m:0}),btns:()=>['Take the key','Step on the switch','Walk to the door','Start again'],
+  press(g,i,ev){if(i===3)return Object.assign(g,SIMS.door.init());if(i===0){Object.assign(g,{x:660,y:120,has_key:true,m:0});g.msg='You have the key.';}
+    if(i===1){Object.assign(g,{x:110,y:110,m:0});g.alarm_on=!g.alarm_on;g.msg=g.alarm_on?'The alarm is on.':'The alarm is off.';}
+    if(i===2){Object.assign(g,{x:862,y:270});if(g.has_key&&!g.alarm_on){g.open=true;g.msg='Click. The door opens.';g.m=4;}else if(g.has_key){g.msg='You have the key, but the alarm is on.';g.m=6;}else{g.msg='Locked.';g.m=8;}ev((g.has_key?'k':'-')+(g.alarm_on?'a':'-'));}},
+  view:g=>({pic:roomEl({x:g.x,y:g.y,key:!g.has_key,open:g.open,msg:g.msg,sw:true,alarm:g.alarm_on,blocks:true}),vars:{has_key:String(g.has_key),alarm_on:String(g.alarm_on)},mark:g.m})},
+/* lesson 30: what the game is up to right now */
+state:{init:()=>({x:110,y:430,lives:3,game_over:false,msg:'Find a way out.',m:0}),btns:()=>['Touch the guard','Walk out of the door','Press R'],
+  press(g,i,ev){if(i===2){ev(g.game_over?'again':'early');return Object.assign(g,SIMS.state.init());}
+    if(i===0){if(g.game_over){g.m=3;ev(g.lives?'after':'after0');return;}g.lives--;if(g.lives===0){g.game_over=true;g.x=600;g.y=400;g.msg='Caught. Press R to try again.';g.m=7;ev('lost');}else{g.x=110;g.y=430;g.msg='Caught! Back to the start.';g.m=9;ev('hit');}}
+    if(i===1&&!g.game_over){g.x=934;g.y=270;g.game_over=true;g.msg='You are out! Press R to play again.';g.m=15;ev('won');}},
+  view:g=>({pic:roomEl({x:g.x,y:g.y,key:false,open:true,msg:g.msg,sw:true,alarm:false,blocks:true,lives:g.lives,guard:[640,400,90]}),vars:{lives:String(g.lives),game_over:String(g.game_over)},mark:g.m})}};
+function simStep(s,id,ch,d){const K=SIMS[s.sim];d.got=d.got||[];let g=K.init(),old=null;const pic=h('div'),vs=h('div',{class:'sel'}),ps=h('div',{class:'stack'}),bar=h('div',{class:'chips'}),code=s.code&&codeEl(s.code);
+  const ev=e=>{if(!d.got.includes(e))d.got.push(e);};
+  function show(){const v=K.view(g);pic.replaceChildren(v.pic);vs.replaceChildren(varsEl(v.vars,old||v.vars));old=v.vars;if(code)mark(code,v.mark);
+    bar.replaceChildren(...K.btns(g).map((t,i)=>h('button',{class:i===0?'go':'',onclick(){K.press(g,i,ev);show();ch();bar.querySelectorAll('button')[i].focus();}},t)));prompts();}
+  function prompts(){let open=true;ps.replaceChildren(...s.prompts.map((p,i)=>{const met=p.ev.every(e=>d.got.includes(e)),o=open;if(!D(id+'.'+i).ok)open=false;return o&&h('div',{class:'prompt q1'+(met?' met':'')},h('p',{class:'do',html:md(p.do)}),met&&question(id+'.'+i,p,()=>{prompts();ch();},true));}).filter(Boolean));}
+  show();return{el:h('div',{class:'two wide simside'},h('div',{class:'stack'},P(s.lead),bar,pic),h('div',{class:'stack'},code,vs,ps)),need:()=>s.prompts.every((p,i)=>D(id+'.'+i).ok)?'':'Try the buttons and answer the questions'};}
+/* find it on a real picture of Godot. Every place is a button; box = x, y, width, height on the picture */
+function spotStep(s,id,ch,d){d.got=d.got||0;let miss='';const say=h('div',{class:'stack'}),pc=(n,t)=>(100*n/t).toFixed(2)+'%';
+  const bs=s.places.map((p,i)=>h('button',{'data-k':i,'aria-label':'Place '+(i+1)+' on the picture',style:`left:${pc(p[0],s.img.w)};top:${pc(p[1],s.img.h)};width:${pc(p[2],s.img.w)};height:${pc(p[3],s.img.h)}`,onclick(){if(d.got>=s.jobs.length)return;const j=s.jobs[d.got];if(j.n===i){d.got++;miss='';}else miss=j.hint;show();ch();}}));
+  function show(){bs.forEach((b,i)=>b.classList.toggle('hit',d.got>0&&s.jobs[d.got-1].n===i));
+    say.replaceChildren(P(s.lead),...s.jobs.slice(0,d.got+1).map((j,i)=>h('div',{class:'prompt'+(i<d.got?' met':'')},h('p',{class:'do',html:md(j.do)}),i<d.got?h('div',{class:'fb good',html:md(j.why)}):miss&&h('div',{class:'fb bad',html:'Not there. '+md(miss)}))));}
+  show();return{el:h('div',{class:'two pics'},h('div',{class:'spots'},h('img',{src:s.img.src,alt:s.img.alt||'The Godot editor',width:s.img.w,height:s.img.h,style:'height:auto'}),bs),say),need:()=>d.got<s.jobs.length?'Click the right place for each job':''};}
+
+/* ---------- shell ---------- */
+let step;
+function paint(){const need=step.need();const open=!need||teacher;if(open)S.max=Math.max(S.max,Math.min(S.cur+1,L.steps.length-1));
+  $('#need').textContent=S.cur===L.steps.length-1&&!need?'Done. Upload your files, then show a partner.':need;
+  $('#next').disabled=!open;$('#next').hidden=S.cur===L.steps.length-1;$('#back').disabled=S.cur===0;
+  $('#steps').querySelectorAll('button').forEach((b,i)=>{b.disabled=!teacher&&i>S.max;b.className=i<S.max?'done':'';i===S.cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');});save();}
+function go(i,focus){S.cur=i;const s=L.steps[i];step=T[s.type](s,'s'+i,paint);$('#main').replaceChildren(h('h2',{},s.title),step.el);paint();if(focus!==false){$('#main').focus();scrollTo(0,0);}}
+function start(){if(teacher)document.body.classList.add('teacher');
+  $('#steps').append(...L.steps.map((s,i)=>h('button',{onclick:()=>go(i)},h('span',{class:'n'},i+1),s.tab)));
+  $('#next').onclick=()=>go(S.cur+1);$('#back').onclick=()=>go(S.cur-1);
+  $('#reset').onclick=()=>{if(confirm('Clear everything you wrote on this page and start again?')){try{localStorage.removeItem(KEY);}catch(e){}S={cur:0,max:0,d:{},v:L.v};go(0);}};
+  go(Math.min(S.cur,L.steps.length-1),false);}
+start();
+</script></body></html>
